@@ -36,7 +36,7 @@ body { background:#081810; color:#c8e4f0; }
 .px-stage {
   position:sticky; top:0; height:100vh;
   overflow:hidden; isolation:isolate;
-  background:#f4efe2 url('Parallax 2-opt.jpg') center bottom/cover no-repeat;
+  background:#f4efe2;
 }
 .px-stage::after { content:none; }
 .px-layer {
@@ -424,7 +424,8 @@ body { background:#081810; color:#c8e4f0; }
   mix-blend-mode:screen;
 }
 .feat-card.is-lit .feat-front::after { opacity:1; }
-.feat-front .feat-front-body {
+.feat-front .feat-front-body { display:none; }
+.feat-front .feat-front-body-old {
   position:absolute; left:14px; right:14px; bottom:14px;
   display:flex; flex-direction:column; gap:6px;
   padding:14px 16px 15px; border-radius:14px;
@@ -916,18 +917,29 @@ body { background:#081810; color:#c8e4f0; }
   box-shadow:0 0 22px rgba(56,168,80,.5); transform:translateY(-2px); }
 
 /* ── DEEPER FOREST → PORTAL : sticky parallax descent ────── */
-.fp-px-wrap { position:relative; height:190vh; z-index:5; }
+.fp-px-wrap { position:relative; height:140vh; z-index:5; }
+/* crossfade: the forest stage sits under the end of the hero and fades in - one continuous scene */
+.page-body { margin-top:-100vh; background-size:100% calc(100% - 140vh) !important; background-position:bottom !important; background-repeat:no-repeat !important; }
+.fp-px-stage { opacity:0; }
+
+
 .fp-px-stage {
   position:sticky; top:0; height:100vh; overflow:hidden;
-  /* misty forest that continues below the hero, so the descent to the portal is never an empty band */
-  background:linear-gradient(180deg,rgba(168,185,183,1) 0%,rgba(168,185,183,.55) 50px,rgba(168,185,183,0) 170px),#8fabaa url('forest-descent.jpg') center top/cover no-repeat;
+  background:#8fabaa;
 }
+/* one continuous painting: sky -> mountains -> grass (hero), forest floor -> portal clearing (below) */
+.descent { position:absolute; top:0; left:50%; width:max(100vw, 82vh); transform:translateX(-50%);
+  z-index:0; pointer-events:none; will-change:transform; }
+.descent img { display:block; width:100%; height:auto; }
+/* soft mist where the hero hands over to the forest floor */
+.fp-px-stage::before { content:''; position:absolute; left:0; right:0; top:0; height:140px; z-index:1; pointer-events:none;
+  background:linear-gradient(to bottom, rgba(222,232,229,.85) 0%, rgba(222,232,229,.35) 45%, rgba(222,232,229,0) 100%); }
 /* soft bottom fade so emerging from the portal blooms back toward the daylit realms */
 .fp-px-stage::after {
-  content:''; position:absolute; left:0; right:0; bottom:0; height:200px;
+  content:''; position:absolute; left:0; right:0; bottom:0; height:38vh;
   z-index:8; pointer-events:none;
-  background:linear-gradient(to bottom, transparent 0%, rgba(154,188,180,.4) 60%, #cdddea 100%);
-  opacity:0; transition:opacity .3s;
+  background:linear-gradient(to bottom, rgba(140,168,167,0) 0%, rgba(140,168,167,.55) 55%, #8ca8a7 100%);
+  opacity:1;
 }
 .fp-px-stage.fp-emerging::after { opacity:1; }
 .fp-layer {
@@ -1018,6 +1030,8 @@ body { background:#081810; color:#c8e4f0; }
   .fp-px-wrap{ height:auto; }
   .fp-px-stage{ position:relative; height:auto; min-height:auto; padding:0; overflow:visible; background:none; }
   .fp-fog{ display:none; }
+  .fp-px-stage .descent{ inset:0; width:100%; transform:none !important; }
+  .fp-px-stage .descent img{ height:100%; object-fit:cover; }
   .fp-portal{ position:relative; left:auto; bottom:auto; transform:none; margin:-6% auto 0; opacity:1; pointer-events:auto; }
   .fp-copy{ position:static; padding:0; }
   .fp-cap-deeper{ display:flex; margin:0 auto 8px; }
@@ -1609,6 +1623,7 @@ body { background:#081810; color:#c8e4f0; }
 <!-- ══════════════════ PARALLAX HERO ════════════════════ -->
 <div class="px-wrap">
   <div class="px-stage" id="px-stage">
+    <div class="descent" id="px-descent" aria-hidden="true"><img src="descent-sky.jpg" alt=""></div>
 
     <!-- Cloud band 1 — furthest, small & faint -->
     <div class="px-clouds px-clouds-back" id="px-clouds-back">
@@ -1679,6 +1694,7 @@ body { background:#081810; color:#c8e4f0; }
   <!-- DEEPER INTO THE FOREST → ENTER THE PORTAL : sticky parallax descent -->
   <div class="fp-px-wrap" id="fp-px-wrap">
     <div class="fp-px-stage">
+      <div class="descent" id="fp-descent" aria-hidden="true"><img src="descent-ground.jpg" alt=""></div>
 
       <!-- MIST DESCENT — three fog layers thickening toward the portal -->
       <div class="fp-layer fp-fog fp-fog1" id="fp-fog1" aria-hidden="true"></div>
@@ -2225,12 +2241,12 @@ document.querySelectorAll('#scene-featured .feat-card').forEach(el=>featIo.obser
       }
       if(fpFog2){
         const e = seg(0.1, 0.48);
-        fpFog2.style.opacity   = (e * 0.95).toFixed(3);
+        fpFog2.style.opacity   = (e * 0.7).toFixed(3);
         fpFog2.style.transform = `translateX(-50%) translateY(${(14 - e*24).toFixed(1)}%) scale(${(1.1 + e*0.16).toFixed(3)})`;
       }
       if(fpFog3){
         const e = seg(0.22, 0.66);
-        fpFog3.style.opacity   = e.toFixed(3);
+        fpFog3.style.opacity   = (e * 0.5).toFixed(3);
         fpFog3.style.transform = `translateX(-50%) translateY(${(20 - e*26).toFixed(1)}%) scale(${(1.14 + e*0.22).toFixed(3)})`;
       }
       /* portal: rises from below to centre, scales up, becomes live */
@@ -2371,5 +2387,36 @@ document.querySelectorAll('#scene-featured .feat-card').forEach(el=>featIo.obser
 </script>
 
 <script src="blossom-cursor.js"></script>
+<script>
+/* DESCENT: scroll moves the camera down through the painting */
+(function(){
+  var a=document.getElementById('px-descent'), aw=document.querySelector('.px-wrap');
+  var b=document.getElementById('fp-descent'), bw=document.getElementById('fp-px-wrap');
+  function move(el,wrap){
+    if(!el||!wrap) return;
+    var vh=window.innerHeight, span=wrap.offsetHeight-vh;
+    if(span<=0){ el.style.transform='translateX(-50%)'; return; }
+    var p=Math.min(1,Math.max(0,-wrap.getBoundingClientRect().top/span));
+    var travel=Math.max(0,el.offsetHeight-vh);
+    el.style.transform='translate(-50%,'+(-travel*p).toFixed(1)+'px)';
+    return p;
+  }
+  var sky=['px-clouds-back','px-clouds-mid','px-clouds-front','px-deco-blossom'].map(function(id){return document.getElementById(id);}).filter(Boolean);
+  var t=false;
+  function upd(){ t=false; var p=move(a,aw); move(b,bw);
+    if(p!==undefined){ var k=Math.min(1,Math.max(0,(p-0.42)/0.33)); k=k*k*(3-2*k);
+      sky.forEach(function(el){ el.style.opacity=(1-k).toFixed(3); }); } }
+  window.addEventListener('scroll',function(){ if(!t){ t=true; requestAnimationFrame(upd); } },{passive:true});
+  window.addEventListener('resize',upd); window.addEventListener('load',upd);
+  document.querySelectorAll('.descent img').forEach(function(i){ i.addEventListener('load',upd); });
+  upd();
+})();
+</script>
+
+<script>
+(function(){var pb=document.querySelector('.page-body'),st=document.querySelector('.fp-px-stage');if(!pb||!st)return;
+function u(){var t=pb.getBoundingClientRect().top/innerHeight;var o=Math.min(1,Math.max(0,(0.22-t)/0.22));o=o*o*(3-2*o);st.style.opacity=o.toFixed(3);}
+addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u();})();
+</script>
 </body>
 </html>
